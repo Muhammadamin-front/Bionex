@@ -30,6 +30,8 @@ import {
  * (main site 2000); unset, it opens as soon as the page is ready (partner site).
  * `barOverForms` (default false, both sites since 2026-10-29): false = the bottom order bar steps aside
  * while a form is on screen, so it can never cover the form's own button.
+ * `short` (the workers.dev A/B page, owner 2026-12-03): only the first screen, `proof` and the bottom form;
+ * every explaining section between them is left out.
  * The partner site passes nothing, so its page stays exactly as it was.
  */
 export function Landing({
@@ -38,12 +40,14 @@ export function Landing({
   popup = true,
   popupAfterMs,
   barOverForms = false,
+  short = false,
 }: {
   hero?: ReactNode | ((form: ReactNode) => ReactNode);
   proof?: ReactNode;
   popup?: boolean;
   popupAfterMs?: number;
   barOverForms?: boolean;
+  short?: boolean;
 } = {}) {
   const utm = useMemo(() => captureUtm(), []);
   const quickRef = useRef<HTMLElement>(null);
@@ -130,19 +134,27 @@ export function Landing({
         {/* Main site: the proof right under the first form, for whoever scrolls on undecided. Above
             the form (2026-10-28) it pushed the form four phone screens down and orders stopped. */}
         {proof}
-        <Symptoms />
-        <Promises />
-        <Risks />
-        <Expert />
-        <Process />
-        <About />
-        <Usage />
-        <Reviews />
+        {!short && (
+          <>
+            <Symptoms />
+            <Promises />
+            <Risks />
+            <Expert />
+            <Process />
+            <About />
+            <Usage />
+            <Reviews />
+          </>
+        )}
         <Order utm={utm} orderRef={orderRef} order={order} onOrdered={setOrder} />
-        <Faq />
-        <Family />
+        {!short && (
+          <>
+            <Faq />
+            <Family />
+          </>
+        )}
       </main>
-      <Footer />
+      <Footer short={short} />
       {/* Always on screen (except while typing), as the owner asked. */}
       <StickyCta visible={!typing && !formOnScreen && !heroButtonVisible} quickFormOnScreen={quickVisible && !order} />
       {/* Over everything: the form meets the visitor instead of waiting to be scrolled to. */}

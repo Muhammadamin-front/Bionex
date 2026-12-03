@@ -495,7 +495,8 @@ export function Family() {
   );
 }
 
-export function Footer() {
+/** `short`: a page without «Маҳсулот» and «Аломатлар» (the workers.dev A/B page), so only the form's link. */
+export function Footer({ short = false }: { short?: boolean } = {}) {
   const copy = usePageCopy();
   return (
     <footer className="on-dark bg-forest text-on-forest">
@@ -513,8 +514,7 @@ export function Footer() {
           )}
           <nav aria-label="Пастки меню" className="flex flex-wrap gap-x-6">
             {[
-              ['#mahsulot', 'Маҳсулот'],
-              ['#alomatlar', 'Аломатлар'],
+              ...(short ? [] : [['#mahsulot', 'Маҳсулот'], ['#alomatlar', 'Аломатлар']]),
               ['#forma', copy?.bar ?? 'Бепул консультация'],
             ].map(([href, label]) => (
               <a key={href} href={href} className="inline-flex min-h-11 items-center rounded underline-offset-4 hover:text-white hover:underline">
@@ -559,7 +559,7 @@ export function StickyCta({ visible, quickFormOnScreen }: { visible: boolean; qu
             const quick = document.getElementById('tez-buyurtma');
             if (!quick || quick.getBoundingClientRect().bottom <= 0) return;
             e.preventDefault();
-            const heroName = quickFormOnScreen ? quick.querySelector<HTMLInputElement>('form input[name=zn-customer]') : null;
+            const heroName = quickFormOnScreen ? quick.querySelector<HTMLInputElement>('form input[name=zn-customer], form input[name=zn-number]') : null;
             if (heroName) {
               heroName.scrollIntoView({ block: 'center', behavior: 'smooth' });
               heroName.focus({ preventScroll: true });

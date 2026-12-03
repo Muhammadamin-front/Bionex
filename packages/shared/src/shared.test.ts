@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { REGION_IDS, REGIONS, regionAnswerSchema } from './concerns';
+import { NO_NAME } from './constants';
 import {
   caretAfterDigits,
   cleanDeviceModel,
@@ -153,6 +154,12 @@ describe('lead submission schema', () => {
     turnstileToken: 'token',
     utm: { source: 'facebook' },
   };
+
+  it('accepts the name a number-only page sends', () => {
+    const r = schema.safeParse({ ...valid, fullName: NO_NAME });
+    expect(r.success).toBe(true);
+    expect(r.data?.fullName).toBe(NO_NAME);
+  });
 
   it('normalizes a valid payload', () => {
     const r = schema.safeParse(valid);

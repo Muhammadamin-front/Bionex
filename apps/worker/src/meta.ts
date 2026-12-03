@@ -27,6 +27,7 @@
  * into one.
  */
 
+import { NO_NAME } from '@bionex/shared/constants';
 import type { SiteId } from './sites';
 
 const API_VERSION = 'v21.0';
@@ -111,12 +112,14 @@ export function metaConfig(env: Env, site: SiteId = 'main'): MetaConfig | null {
 export async function buildUserData(who: MetaIdentity): Promise<MetaUserData> {
   const [ph, fn, ln, country] = await Promise.all([
     sha256(who.phone.replace(/\D/g, '')),
-    sha256(firstName(who.fullName)),
-    sha256(lastName(who.fullName)),
+    // A page that asks no name sends NO_NAME: not a person's name, so no fn / ln at all.
+    who.fullName === NO_NAME ? '' : sha256(firstName(who.fullName)),
+    who.fullName === NO_NAME ? '' : sha256(lastName(who.fullName)),
     sha256('uz'),
   ]);
 
-  const user_data: MetaUserData = { ph, fn, country, client_ip_address: who.ip };
+  const user_data: MetaUserData = { ph, country, client_ip_address: who.ip };
+  if (fn) user_data.fn = fn;
   // external_id: one id per person across their events (the Lead now, the QualifiedLead later) —
   // the phone's device id when the page sent one, else the number itself. Hashed like the rest.
   user_data.external_id = await sha256(who.deviceId ? `device:${who.deviceId}` : who.phone.replace(/\D/g, ''));

@@ -1,4 +1,4 @@
-import { HONEYPOT_FIELD, TURNSTILE_ACTION } from '@bionex/shared/constants';
+import { HONEYPOT_FIELD, NO_NAME, TURNSTILE_ACTION } from '@bionex/shared/constants';
 import { caretAfterDigits, formatNationalAsTyped, formatUzPhone, nationalDigitsFromInput } from '@bionex/shared/phone';
 import type { Utm } from '@bionex/shared/utm';
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
@@ -62,6 +62,12 @@ const NO_AUTOFILL = { 'data-lpignore': 'true', 'data-1p-ignore': true, 'data-bwi
  * often years old and someone else's by now («I never left it»); the yellow hint alone was not read.
  */
 export const ConfirmAutofillContext = createContext(false);
+
+/**
+ * Only the number is asked, no name (the workers.dev short A/B page, owner 2026-12-03). The order goes with
+ * `NO_NAME` as its name; the operator asks the name on the call.
+ */
+export const PhoneOnlyContext = createContext(false);
 
 /** The thank-you screen names only the number's last four digits, the rest hidden (owner, 2026-11-14): «•• ••• 45-67». */
 function lastFour(phone: string): string {
@@ -139,6 +145,7 @@ export function OrderForm({
   /** The number arrived all at once (autofill, often an old one): ask the visitor to check it. */
   const [phoneAutofilled, setPhoneAutofilled] = useState(false);
   const confirmAutofill = useContext(ConfirmAutofillContext);
+  const phoneOnly = useContext(PhoneOnlyContext);
   /** «Is this number in use?» is on screen in place of the submit button. */
   const [askingNumber, setAskingNumber] = useState(false);
   /** A ref, not state: the submit that follows «yes» runs in the same tick, before a re-render. */
@@ -419,7 +426,7 @@ export function OrderForm({
     setFormError(null);
 
     const [nameError, phoneError] = await Promise.all([
-      validateField('fullName', fullName),
+      phoneOnly ? Promise.resolve(undefined) : validateField('fullName', fullName),
       validateField('phone', phone),
     ]);
     if (nameError || phoneError) {
@@ -457,7 +464,7 @@ export function OrderForm({
       const { submissionId } = verification.current!;
       const [fingerprint, model, signals] = await Promise.all([deviceFingerprint(), deviceModel(), deviceSignals()]);
       const response = await submitLead({
-        fullName,
+        fullName: phoneOnly ? NO_NAME : fullName,
         phone: fullPhone,
         submissionId,
         deviceId: deviceId(),
@@ -605,7 +612,8 @@ export function OrderForm({
           <span className="text-brand">{offer ? 'Мутахассисларимиз чегирмали нархни айтади.' : 'Консультация бепул.'}</span>
         </p>
       )}
-      <div className={cn(hero ? 'grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4' : compact ? 'grid grid-cols-1 gap-4 sm:grid-cols-2' : 'space-y-5')}>
+      <div className={cn(hero ? 'grid grid-cols-1 gap-3 sm:gap-4' : compact ? 'grid grid-cols-1 gap-4' : 'space-y-5', compact && !phoneOnly && 'sm:grid-cols-2')}>
+        {!phoneOnly && (
         <div className="min-w-0">
           <label htmlFor={`${id}-name`} className={cn('block font-display font-bold', hero ? 'mb-1 text-base' : 'mb-2 text-lg')}>
             Исмингиз
@@ -641,6 +649,7 @@ export function OrderForm({
             </p>
           )}
         </div>
+        )}
 
         <div className="min-w-0">
           <label htmlFor={`${id}-phone`} className={cn('block font-display font-bold', hero ? 'mb-1 text-base' : 'mb-2 text-lg')}>
@@ -784,7 +793,7 @@ export function OrderForm({
         </ul>
 
         <p id={`${id}-privacy`} data-part="privacy" className="text-center text-[0.95rem] leading-relaxed text-muted sm:col-span-2">
-          Исмингиз ва рақамингиз фақат сиз билан боғланиш учун ишлатилади.
+          {phoneOnly ? 'Рақамингиз' : 'Исмингиз ва рақамингиз'} фақат сиз билан боғланиш учун ишлатилади.
         </p>
       </div>
     </form>

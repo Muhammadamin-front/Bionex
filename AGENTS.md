@@ -1,7 +1,7 @@
 # AGENTS.md — handover for AI agents
 
 Read this first. It records what the codebase is, how it is deployed, and what was decided
-in the working sessions so far (last updated 2026-11-22). Details live in `docs/`.
+in the working sessions so far (last updated 2026-12-03). Details live in `docs/`.
 
 ## The user
 
@@ -40,6 +40,7 @@ npm run deploy:t2 --workspace=@bionex/worker   # partner site (Pages); deploy th
 npm run deploy:oromgoh --workspace=@bionex/worker    # the light-blue «Оромгоҳ» design instead (see #28)
 npm run deploy:plain --workspace=@bionex/worker      # workers.dev as #64's one-ad test page (off since 2026-11-14)
 npm run deploy:plakat --workspace=@bionex/worker     # workers.dev as #71's «Саломатлик плакати» A/B page
+npm run deploy:short --workspace=@bionex/worker      # workers.dev as #74's short, number-only A/B page
 ```
 `apps/web/.env.production` and `apps/web/.env.t2` are gitignored (values are public: Turnstile
 site key, site URL, Pixel id, `VITE_META_BROWSER_LEAD=1` for t2). They exist only on the
@@ -1053,6 +1054,24 @@ user's Mac.
     Funnel read the same day (15–21.11, UZ phones, robot excluded): ~3 740 page renders → ~660 scrolled → 273 orders
     (7.3 %, 5–14 % by day); the owner's Events Manager ratio InitiateCheckout → Lead ~50 %. Offered A/B tests (phone-only
     form, a one-tap Telegram order, no autofill question, no arrival dialog) and asked for the Ads Manager export.
+
+74. **workers.dev as the «short page» A/B test, the number only** (2026-12-03, owner: «saytga kirganlar 220 ta, atiga 16 tasi
+    lead qoldirgan, 35 ta начало оформления»; chose «Qisqa sahifa» + «A/B test», then «ism emas faqat nomer so'ralsin, test
+    uchun»). Told first: InitiateCheckout fires on the first focus of any form field (once a page), and the main Pixel's
+    `Lead` is the instant CAPI Lead of *clean* orders only (#32), so real orders may be more than 16: count «Lidlar» + «Spam».
+    `src/sites/classic/short.tsx` (`MAIN_PAGE=short`, `npm run deploy:short`): zeynara.com.uz's first screen with the form,
+    Stats, the videos story-0..3 only (`VideoRow only`), the certificate, the bottom form (`Order`) and the footer; `Landing
+    short` leaves out Symptoms…Reviews, Faq, Family (Footer `short`: only the form's link); no arrival dialog. Every form asks
+    only the number (`PhoneOnlyContext` in OrderForm; the order bar now focuses the first field there is, name or number):
+    the order goes with `fullName` = `NO_NAME` «Исм сўралмади» (shared constants), which passes the schema and marks this
+    page's orders in Telegram and the sheet's «Ism» column; `buildUserData` sends no fn/ln for it. Side effect: `device_other_number`
+    (#73) cannot tell two numbers from one phone apart there (same name). Rules, group, sheet, Pixel: the main site's.
+    zeynara.com.uz unchanged (no `deploy:site` needed). **To end the test:** `npm run deploy` (workers.dev back to the full page).
+    Same day: the project now runs on the owner's **Windows** PC (`D:Tiklangan-GitHubBionex`, the same SSD). node_modules
+    were the Mac's (darwin binaries, no .cmd shims): `npm ci` reinstalled them for Windows. npm runs scripts in cmd.exe there,
+    where `NAME=value cmd` fails, so every deploy script now goes through `apps/worker/scripts/with-env.mjs`. No Python on this PC
+    (use node). wrangler is not logged in on it (`npx wrangler login` first). Pre-existing failing test: «gives the page the bot
+    link…» expects #73's `confirmUrl`, removed within the hour that day; the test was never updated (fails on clean main too).
 
 ## Open items
 

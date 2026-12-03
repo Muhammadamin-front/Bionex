@@ -186,6 +186,9 @@ export default defineConfig(({ command, mode }) => {
   // MAIN_PAGE=plakat (the Worker's `deploy:plakat`, owner 2026-11-14): workers.dev as the «Саломатлик плакати» test page,
   // a new design and structure A/B-tested against zeynara.com.uz, with the main site's rules (src/sites/plakat).
   const plakat = mode !== 't2' && !oromgoh && !plain && process.env.MAIN_PAGE === 'plakat';
+  // MAIN_PAGE=short (the Worker's `deploy:short`, owner 2026-12-03): workers.dev as the short A/B page — the full
+  // page's first screen, four videos, the certificate and the bottom form, the number only (src/sites/classic/short.tsx).
+  const short = mode !== 't2' && !oromgoh && !plain && !plakat && process.env.MAIN_PAGE === 'short';
   const site =
     mode === 't2'
       ? './src/sites/partner.tsx'
@@ -195,7 +198,9 @@ export default defineConfig(({ command, mode }) => {
           ? './src/sites/classic/plain.tsx'
           : plakat
             ? './src/sites/plakat/index.tsx'
-            : './src/sites/classic/index.tsx';
+            : short
+              ? './src/sites/classic/short.tsx'
+              : './src/sites/classic/index.tsx';
   // 'production' is the main site, 't2' the partner site (.env.t2): both go live.
   if (command === 'build' && mode !== 'development') warnAboutProductionConfig(env);
   return {

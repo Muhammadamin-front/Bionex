@@ -2,7 +2,7 @@
 // The poster page (../plakat) passes its own classes; zeynara.com.uz uses the defaults.
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useNear } from './certificate';
-import { videos } from './media';
+import { videos as allVideos } from './media';
 
 /**
  * The videos play by themselves once the row is on screen, one after another (owner, 2026-10-28):
@@ -41,7 +41,9 @@ const DEFAULT_LOOK: Required<VideoRowLook> = {
   soundLabel: '🔊 Овозни ёқиш учун босинг',
 };
 
-export function VideoRow({ look = {} }: { look?: VideoRowLook } = {}) {
+/** `only`: the names of the videos to show, in media.ts's order (the short A/B page); all of them by default. */
+export function VideoRow({ look = {}, only }: { look?: VideoRowLook; only?: string[] } = {}) {
+  const videos = only ? allVideos.filter((v) => only.includes(v.name)) : allVideos;
   const l = { ...DEFAULT_LOOK, ...look };
   const [rowRef, near] = useNear<HTMLDivElement>();
   const refs = useRef<Array<HTMLVideoElement | null>>([]);

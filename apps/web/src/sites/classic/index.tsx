@@ -21,7 +21,7 @@ import { PageCopyContext } from '../../lib/copy';
 
 const front = photoSet('pack-front', [360, 540, 720]);
 /** In place of the drawn pack in «Маҳсулот ҳақида» (its small print had spelling mistakes). */
-const packPhoto: ProductPhoto | null = front
+export const packPhoto: ProductPhoto | null = front
   ? { ...front, width: 720, height: 960, alt: 'Зейнара сиропи қадоғи, 330 мл', heroHiddenMedia: '(max-width: 1023px)' }
   : null;
 /** The real box, under the videos: fetched only near the screen, like everything else down here. */
@@ -88,8 +88,8 @@ function WrittenReviews() {
   );
 }
 
-/** Two of the owner's figures, the first thing under the first screen (owner, 2026-11-14). */
-function Stats() {
+/** Two of the owner's figures, the first thing under the first screen (owner, 2026-11-14). Also on the short A/B page. */
+export function Stats() {
   const items = [
     { value: CUSTOMERS, label: 'мижозларимиз' },
     { value: REPEAT_BUYERS, label: 'мижозларимиз қайта харид қилади' },
@@ -140,7 +140,7 @@ function Proof() {
  */
 const ad = { video: file('story-0.mp4'), poster: pic('story-0'), face: pic('story-0-face') };
 const { video: adVideo, poster: adPoster, face: adFace } = ad;
-const adHero =
+export const adHero =
   adVideo && adPoster && adFace ? (form: ReactNode) => <AdHero video={adVideo} poster={adPoster} face={adFace} form={form} /> : undefined;
 
 /*
