@@ -1088,6 +1088,10 @@ user's Mac.
     So a cap of 2 would have refused **2 orders in 14 days**: the spam does not come again and again from one network
     (as on 24.11: Instagram users on rotating Uzbek mobile IPs). The #73 WAF rule still blocks the Chrome/151 robot
     (21 posts blocked). Note: two rows had `sampleInterval` 10 and show count 10 in one second; each is one request.
+    **A push to `main` is a deploy.** Pushing this commit (0f111ca) started the GitHub check «Workers Builds: zeynara», and
+    within 90 s it deployed Worker b0693e64. That build serves the **full** page on workers.dev, so #74's short A/B page went
+    off at 15:57Z. The deployment shows source `wrangler` like a hand deploy. A Vercel check runs on push too. zeynara.com.uz
+    (Pages, no Git provider) does not change. Version 726fd7ad = the short page + cap 2, to restore without a build.
 
 ## Open items
 
@@ -1113,4 +1117,6 @@ user's Mac.
 - Miniflare's `getBindings()` proxy rejects requests with an `Origin` header (tests omit it).
 - Apps Script POST answers with a 302; follow it as GET (`curl -L` without `-X POST`).
 - `IP_ORDERS_PER_HOUR` is 3: testing from one network hits it quickly; switch to mobile data.
+- **Every push to `main` deploys the Worker** (Workers Builds, full page on workers.dev; seen 2026-12-19, #75). While
+  workers.dev runs another page (`deploy:short`, `deploy:plakat`), push only together with that page's redeploy.
 - The sheet's «Belgi» column had the owner's own dropdown; system text there may show as invalid.
