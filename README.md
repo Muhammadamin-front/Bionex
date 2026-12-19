@@ -32,8 +32,8 @@ Visitor ─► Cloudflare Worker ──► website files (apps/web/dist)
    two orders):
    - same number within 24 h → "already received", and a 🔁 reply under the first message so
      the operator calls sooner;
-   - one IP may order for at most 3 different numbers a day (`LEADS_PER_IP_PER_DAY`) — the
-     4th is told to call instead (competitors typing strangers' numbers);
+   - one IP may order for at most 2 different numbers a day (`LEADS_PER_IP_PER_DAY`) — the
+     3rd is told to call instead (competitors typing strangers' numbers);
    - otherwise a new order: numbered (№37), recorded, then sent to Telegram with a status
      line ("📋 3 collected, 7 more and the list is sent");
    - every `LEADS_PER_LIST` (10) new orders the group also gets them as one numbered list,
@@ -76,7 +76,7 @@ key, `TELEGRAM_DRY_RUN=1`). Production values: see [docs/DEPLOYMENT.md](docs/DEP
 | | `META_ORDER_VALUE` | what one sold order is worth; set it and ✅ Сотилди also sends `Purchase` |
 | | `META_CURRENCY` | currency for the above, default `UZS` |
 | `apps/worker/wrangler.jsonc` | `IP_ORDERS_PER_HOUR` | order attempts per IP per hour, default 3 |
-| | `LEADS_PER_IP_PER_DAY` | different numbers per IP per day, default 3 |
+| | `LEADS_PER_IP_PER_DAY` | different numbers per IP per day, 2 (was 3 until 2026-12-19) |
 | | `DUPLICATE_WINDOW_HOURS` | default 24 |
 | | `LEADS_PER_LIST` | orders per list, default 10; 0 = no lists |
 

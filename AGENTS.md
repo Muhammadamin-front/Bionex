@@ -1,7 +1,7 @@
 # AGENTS.md — handover for AI agents
 
 Read this first. It records what the codebase is, how it is deployed, and what was decided
-in the working sessions so far (last updated 2026-12-03). Details live in `docs/`.
+in the working sessions so far (last updated 2026-12-19). Details live in `docs/`.
 
 ## The user
 
@@ -1072,6 +1072,22 @@ user's Mac.
     where `NAME=value cmd` fails, so every deploy script now goes through `apps/worker/scripts/with-env.mjs`. No Python on this PC
     (use node). wrangler is not logged in on it (`npx wrangler login` first). Pre-existing failing test: «gives the page the bot
     link…» expects #73's `confirmUrl`, removed within the hour that day; the test was never updated (fails on clean main too).
+
+75. **Daily numbers cap 3 → 2** (2026-12-19, owner: «bitta tarmoqdan kuniga 3 ta urinish bor holos uni 2ta qilish kerak»,
+    because of much spam). `LEADS_PER_IP_PER_DAY` = "2" in `wrangler.jsonc`. It counts *different numbers* in a rolling 24 h,
+    not attempts (the hourly `IP_ORDERS_PER_HOUR` = 3 is unchanged). Same variable, so it also became 2 for: the main
+    site's device cap, the **partner site's per-device cap** (its network cap stays 30) and one Telegram account in the bot.
+    **Applied live without a build**: the clone has no `apps/web/.env.production`, and `deploy` would also end #74's
+    workers.dev A/B page. Instead, `PATCH /accounts/<acct>/workers/scripts/zeynara/settings` (multipart part `settings`,
+    `{"bindings": [...]}`) with the full binding list from `GET …/settings`, every `secret_text` sent as
+    `{"type":"inherit","name":…}`, only this var changed. It was proved first on a throwaway Worker (var, secret, DO and
+    assets all kept; deleted after). Live version 726fd7ad (was 8c5016a4, the rollback target); 21 bindings, settings and
+    both crons unchanged, `/api/health` ok. The next `npm run deploy` takes the value from `wrangler.jsonc`, so pull first.
+    Zone analytics, 05–19.12 (POST /api/leads on zeynara.com.uz): 503 accepted orders from 459 IPs; at most 3 accepted
+    from one IP in 24 h, twice (185.213.229.168 on 05.12, 188.113.217.23 on 15.12, whose other 5 posts got 429).
+    So a cap of 2 would have refused **2 orders in 14 days**: the spam does not come again and again from one network
+    (as on 24.11: Instagram users on rotating Uzbek mobile IPs). The #73 WAF rule still blocks the Chrome/151 robot
+    (21 posts blocked). Note: two rows had `sampleInterval` 10 and show count 10 in one second; each is one request.
 
 ## Open items
 

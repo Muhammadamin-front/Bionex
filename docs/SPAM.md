@@ -14,7 +14,7 @@ changes nothing downstream** — no Meta Lead, no operator's afternoon.
 | | Why |
 |---|---|
 | Send hundreds of orders | `IP_ORDERS_PER_HOUR` = **3** attempts per hour per IP — failed attempts included |
-| Send many numbers from one network | `LEADS_PER_IP_PER_DAY` = **3** different numbers a day |
+| Send many numbers from one network | `LEADS_PER_IP_PER_DAY` = **2** different numbers a day (3 until 2026-12-19) |
 | Re-send one number to make noise | the same number inside `DUPLICATE_WINDOW_HOURS` (24 h) is one order plus a 🔁 note |
 | Hammer one number | `PHONE_REQUESTS_PER_HOUR` = 5, in `registry.ts` |
 | Teach the ads to find more of him | nothing reaches Meta until an operator confirms a real person answered — see [META-CAPI.md](META-CAPI.md) |

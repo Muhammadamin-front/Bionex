@@ -27,7 +27,7 @@
   hostile ex-employee, and this is the only cap that costs him something per attempt. Mobile
   operators do put many customers behind one IP, so it will occasionally tell a real customer
   "too many attempts" — read [SPAM.md](SPAM.md) before raising it.
-- ✅ One IP may order for at most `LEADS_PER_IP_PER_DAY` (3) different numbers a day; the
+- ✅ One IP may order for at most `LEADS_PER_IP_PER_DAY` (2) different numbers a day; the
   rest are told to call. Re-sending one's own number does not count toward this daily cap.
 - ✅ Repeats of a number within 24 h become one order plus a 🔁 note — decided inside one
   Durable Object, so simultaneous clicks can never create two orders.

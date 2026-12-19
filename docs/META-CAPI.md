@@ -250,7 +250,7 @@ npx wrangler tail --format pretty
 `Meta CAPI refused the Lead (…)` quotes Meta's own error (it names the bad field and never
 echoes the token). `Meta CAPI unreachable` means the request timed out (5 s).
 
-> `LEADS_PER_IP_PER_DAY` is 3: one network may order for only three different numbers a day.
+> `LEADS_PER_IP_PER_DAY` is 2: one network may order for only two different numbers a day.
 > While testing you will hit this — switch to mobile data for another IP.
 
 ## Turning it off

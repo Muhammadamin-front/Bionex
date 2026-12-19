@@ -30,8 +30,9 @@
     // on the main site (back since 2026-11-04). The partner's network is capped only against floods
     // (registry.ts NETWORK_ATTEMPTS_PER_HOUR).
     "IP_ORDERS_PER_HOUR": "3",
-    // How many different phone numbers may be ordered for per day: the same split as above.
-    "LEADS_PER_IP_PER_DAY": "3",
+    // How many different phone numbers may be ordered for per day (rolling 24 h): the same split as
+    // above. 3 until 2026-12-19, then 2 (owner's call, see AGENTS.md #75).
+    "LEADS_PER_IP_PER_DAY": "2",
     // The same number again within this time is a repeat, not a new order.
     "DUPLICATE_WINDOW_HOURS": "24",
     // Every this many new orders, the group also gets them as one numbered list. 0 = off.
